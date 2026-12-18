@@ -6,7 +6,7 @@ const app = express();
 app.use(morgan("dev"));
 
 app.get("/", (req, res) => {
-  sendResponse(res, 200, "running");
+  sendResponse(res, 200, "working");
 });
 
 
