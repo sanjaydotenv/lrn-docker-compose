@@ -1,12 +1,27 @@
-FROM node:22
+# Stage 1 ( The Builder Stage TypeScript => JavaScript )
 
-WORKDIR /app
+FROM node:22-alpine AS builder
 
-COPY ./package-lock.json .
-COPY ./package.json .
+WORKDIR /builder-app
+
+COPY package*.json ./
 
 RUN npm install
 
-COPY . .
+COPY ..
 
-CMD ["npm" , "run" , "dev"]
+RUN npm run build
+
+# Stage 2  ( The Running Stage ) Production
+
+FROM node:22-alpine AS runner
+
+WORKDIR /app
+
+COPY --from=builder /builder-app/package*.json ./
+
+RUN npm ci --omit=dev
+
+COPY --from=builder /builder-app/dist ./dist
+
+CMD ["node", "dist/server.js"]
